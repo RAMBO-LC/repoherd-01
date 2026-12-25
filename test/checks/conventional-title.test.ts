@@ -35,10 +35,17 @@ describe("conventional_title check", () => {
 
   it("suggests a valid title using the original text", async () => {
     expect((await check("Add tabs")).message).toContain("feat: Add tabs");
+    expect((await check("Add tabs: settings")).message).toContain("feat: Add tabs: settings");
+  });
+
+  it.each(["fix", "fix(api)!"])("keeps the valid prefix %s when the space is missing", async (prefix) => {
+    const result = await check(prefix + ":change");
+    expect(result.passed).toBe(false);
+    expect(result.message).toContain(prefix + ": change");
   });
 
   it("suggests a non-empty subject when the title has none", async () => {
-    expect((await check("fix: ")).message).toContain("feat: describe the change");
+    expect((await check("fix: ")).message).toContain("fix: describe the change");
   });
 
   it("keeps the example inside one Markdown table cell", async () => {

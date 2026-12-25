@@ -13,12 +13,18 @@ export const conventionalTitle = defineCheck({
     types: z.array(typeName).min(1).default(defaultTypes),
   }),
   async run(pr, { types }) {
-    const [, type, scope, body] = /^([^\s():!]+)(?:\(([^()]+)\))?!?: (.+)$/.exec(pr.title) ?? [];
-    if (type && types.includes(type) && scope?.trim() !== "" && body?.trim()) {
+    // Parse the prefix separately so a missing space doesn't lose the scope or breaking marker.
+    const colon = pr.title.indexOf(":");
+    const prefix = colon < 0 ? "" : pr.title.slice(0, colon);
+    const [, type, scope] = /^([^\s():!]+)(?:\(([^()]+)\))?!?$/.exec(prefix) ?? [];
+    const validPrefix = type && types.includes(type) && scope?.trim() !== "";
+
+    const subject = (type ? pr.title.slice(colon + 1) : pr.title).trim();
+    if (validPrefix && pr.title[colon + 1] === " " && subject) {
       return { passed: true, message: m.conventionalTitleOk() };
     }
 
-    const subject = pr.title.replace(/^[^\s:]+:\s*/, "").trim();
-    return { passed: false, message: m.conventionalTitleInvalid(types[0]!, subject) };
+    const examplePrefix = validPrefix ? prefix : types[0]!;
+    return { passed: false, message: m.conventionalTitleInvalid(examplePrefix, subject) };
   },
 });

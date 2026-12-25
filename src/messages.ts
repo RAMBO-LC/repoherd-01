@@ -30,8 +30,8 @@ export const messages = {
   checksStatusPassed: "All RepoHerd checks passed",
   checksStatusFailed: (failed: string[]) => `Failing: ${failed.join(", ")}`,
   conventionalTitleOk: () => "The title follows Conventional Commits.",
-  conventionalTitleInvalid: (type: string, subject: string) => {
-    const example = `${type}: ${subject || "describe the change"}`;
+  conventionalTitleInvalid: (prefix: string, subject: string) => {
+    const example = `${prefix}: ${subject || "describe the change"}`;
     // Keep title text inside the summary table, even if it contains Markdown.
     const escaped = example.replace(/[\\|`*_<>\[\]~]/g, "\\$&");
     return `Use a Conventional Commits title with a type and a subject. For example, ${escaped}`;
