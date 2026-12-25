@@ -51743,12 +51743,42 @@ var messages = {
   checksSomeFailed: (user) => `@${user}, thanks for the pull request! Please fix the items marked \u274C below. This comment updates itself when you push or edit the description.`,
   checksStatusPassed: "All RepoHerd checks passed",
   checksStatusFailed: (failed) => `Failing: ${failed.join(", ")}`,
+  conventionalTitleOk: () => "The title follows Conventional Commits.",
+  conventionalTitleInvalid: (prefix, subject) => {
+    const example = `${prefix}: ${subject || "describe the change"}`;
+    const escaped = example.replace(/[\\|`*_<>\[\]~]/g, "\\$&");
+    return `Use a Conventional Commits title with a type and a subject. For example, ${escaped}`;
+  },
   linkedIssueFound: (issues) => `Closes ${list(issues)}.`,
   linkedIssueMissing: () => "No linked issue. Add `Closes #123` (with the real issue number) to the pull request description."
 };
 
 // src/checks/types.ts
 var defineCheck = (check2) => check2;
+
+// src/checks/conventional-title.ts
+var defaultTypes = ["feat", "fix", "docs", "test", "refactor", "perf", "build", "ci", "chore", "style", "revert"];
+var typeName = external_exports.string().regex(/^[^\s():!]+$/);
+var conventionalTitle = defineCheck({
+  id: "conventional_title",
+  title: "Conventional title",
+  config: external_exports.strictObject({
+    enabled: external_exports.boolean().default(false),
+    types: external_exports.array(typeName).min(1).default(defaultTypes)
+  }),
+  async run(pr, { types }) {
+    const colon = pr.title.indexOf(":");
+    const prefix = colon < 0 ? "" : pr.title.slice(0, colon);
+    const [, type, scope] = /^([^\s():!]+)(?:\(([^()]+)\))?!?$/.exec(prefix) ?? [];
+    const validPrefix = type && types.includes(type) && scope?.trim() !== "";
+    const subject = (type ? pr.title.slice(colon + 1) : pr.title).trim();
+    if (validPrefix && pr.title[colon + 1] === " " && subject) {
+      return { passed: true, message: messages.conventionalTitleOk() };
+    }
+    const examplePrefix = validPrefix ? prefix : types[0];
+    return { passed: false, message: messages.conventionalTitleInvalid(examplePrefix, subject) };
+  }
+});
 
 // src/checks/linked-issue.ts
 var linkedIssue = defineCheck({
@@ -51764,7 +51794,7 @@ var linkedIssue = defineCheck({
 });
 
 // src/checks/index.ts
-var CHECKS = [linkedIssue];
+var CHECKS = [linkedIssue, conventionalTitle];
 
 // src/config.ts
 var ClaimsSchema = external_exports.strictObject({

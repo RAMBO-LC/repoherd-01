@@ -1,14 +1,11 @@
-# Config for RepoHerd on its own repository. Full reference: docs/configuration.md
 mode: active
-
 claims:
-  max_per_user: 2
-  blocked_labels: [maintainers-only, discussion]
-
+  enabled: false
 checks:
-  skip_maintainers: false # maintainers follow the same rules here
+  skip_maintainers: false
   linked_issue:
+    enabled: false
+  conventional_title:
     enabled: true
-
 pr_size:
-  enabled: true
+  enabled: false
