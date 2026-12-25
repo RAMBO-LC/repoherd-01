@@ -1,0 +1,20 @@
+name: RepoHerd title test
+on:
+  pull_request:
+    branches: [test/title-57-base]
+    types: [synchronize, edited, reopened]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  statuses: write
+jobs:
+  title:
+    if: github.event.number == 1 && github.event.pull_request.head.repo.full_name == github.repository && github.actor == 'RAMBO-LC'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6b6591570f3658c801651b1316ed949c148e1145
+          persist-credentials: false
+      - uses: ./
